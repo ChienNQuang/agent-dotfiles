@@ -1,0 +1,213 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+stage=""
+cleanup() {
+  if [[ -n "$stage" && -d "$stage" ]]; then
+    rm -rf "$stage"
+  fi
+}
+trap cleanup EXIT
+
+usage() {
+  cat <<'EOF'
+Usage:
+  pi-profile list
+  pi-profile prepare <profile>
+  pi-profile update <profile>
+  pi-profile inspect <profile>
+  pi-profile prompt <profile>
+  pi-profile run <profile> [pi arguments...]
+
+Profiles are Stow packages named pi-<profile>. Test state is stored under
+~/.cache/pi-profile-tests/<profile> by default.
+EOF
+}
+
+die() {
+  printf 'pi-profile: %s\n' "$*" >&2
+  exit 1
+}
+
+script_path=$(realpath "$0")
+stow_dir=${PI_PROFILE_STOW_DIR:-$(cd "$(dirname "$script_path")/../../.." && pwd -P)}
+test_root=${PI_PROFILE_TEST_ROOT:-$HOME/.cache/pi-profile-tests}
+
+normalize_profile() {
+  local value=$1
+  value=${value#pi-}
+  [[ "$value" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || die "invalid profile name: $1"
+  printf '%s\n' "$value"
+}
+
+profile_package() {
+  printf 'pi-%s\n' "$1"
+}
+
+require_profile() {
+  local package
+  package=$(profile_package "$1")
+  [[ -d "$stow_dir/$package" ]] || die "unknown profile '$1' (missing $stow_dir/$package)"
+}
+
+prepare_profile() {
+  local profile=$1
+  local package target manifest rel source destination
+  package=$(profile_package "$profile")
+  target="$test_root/$profile"
+  manifest="$target/.pi-profile-managed"
+
+  mkdir -p "$target"
+  stage=$(mktemp -d "${TMPDIR:-/tmp}/pi-profile-stage.XXXXXX")
+
+  stow \
+    --dir="$stow_dir" \
+    --target="$stage" \
+    --no-folding \
+    shared pi "$package"
+
+  if [[ -f "$manifest" ]]; then
+    while IFS= read -r rel; do
+      [[ -n "$rel" ]] || continue
+      rm -f "$target/$rel"
+    done < "$manifest"
+  fi
+
+  : > "$manifest"
+  while IFS= read -r rel; do
+    rel=${rel#./}
+    [[ -n "$rel" ]] || continue
+    source="$stage/$rel"
+    destination="$target/$rel"
+    mkdir -p "$(dirname "$destination")"
+    cp -pL "$source" "$destination"
+    printf '%s\n' "$rel" >> "$manifest"
+  done < <(cd "$stage" && find . \( -type f -o -type l \) -print | sort)
+
+  if [[ -f "$target/.config/mcp/mcp.json" ]]; then
+    mkdir -p "$target/.pi/agent"
+    cp -p "$target/.config/mcp/mcp.json" "$target/.pi/agent/mcp-adapter.json"
+    printf '%s\n' ".pi/agent/mcp-adapter.json" >> "$manifest"
+  fi
+
+  rm -rf "$stage"
+  stage=""
+  printf '%s\n' "$target"
+}
+
+profile_paths() {
+  local target=$1
+  agent_dir="$target/.pi/agent"
+  mcp_config="$target/.config/mcp/mcp.json"
+  adapter_mcp_config="$agent_dir/mcp-adapter.json"
+}
+
+find_pi_sdk() {
+  local pi_cli pi_root
+  pi_cli=$(realpath "$(command -v pi)")
+  pi_root=$(cd "$(dirname "$pi_cli")/../.." && pwd -P)
+  printf '%s\n' "$pi_root/dist/index.js"
+}
+
+command=${1:-}
+case "$command" in
+  list)
+    found=false
+    for path in "$stow_dir"/pi-*; do
+      [[ -d "$path" ]] || continue
+      found=true
+      basename "$path" | sed 's/^pi-//'
+    done
+    $found || die "no pi-* profile packages found in $stow_dir"
+    ;;
+
+  prepare|update|inspect|prompt|run)
+    [[ $# -ge 2 ]] || die "$command requires a profile name"
+    profile=$(normalize_profile "$2")
+    require_profile "$profile"
+    shift 2
+    target=$(prepare_profile "$profile")
+    profile_paths "$target"
+
+    case "$command" in
+      prepare)
+        printf 'Prepared %s at %s\n' "$profile" "$target"
+        ;;
+
+      update)
+        PI_CODING_AGENT_DIR="$agent_dir" command pi update --extensions
+        ;;
+
+      inspect)
+        printf 'Profile: %s\n' "$profile"
+        printf 'Sandbox: %s\n' "$target"
+        printf 'Agent directory: %s\n' "$agent_dir"
+        printf 'MCP config: %s\n' "$mcp_config"
+        printf 'Adapter test config: %s\n' "$adapter_mcp_config"
+
+        printf '\nInstructions:\n'
+        instructions_found=false
+        for name in SYSTEM.md APPEND_SYSTEM.md AGENTS.override.md AGENTS.md CLAUDE.md; do
+          if [[ -f "$agent_dir/$name" ]]; then
+            instructions_found=true
+            printf '\n--- %s ---\n' "$name"
+            cat "$agent_dir/$name"
+          fi
+        done
+        $instructions_found || printf '(none)\n'
+
+        printf '\nSettings:\n'
+        if [[ -f "$agent_dir/settings.json" ]]; then
+          jq . "$agent_dir/settings.json"
+        else
+          printf '(none)\n'
+        fi
+
+        printf '\nMCP servers:\n'
+        if [[ -f "$mcp_config" ]]; then
+          jq -r '.mcpServers // {} | to_entries[] | "- \(.key): \(.value.url // .value.command // "unknown")"' "$mcp_config"
+        else
+          printf '(none)\n'
+        fi
+        ;;
+
+      prompt)
+        sdk_path=$(find_pi_sdk)
+        [[ -f "$sdk_path" ]] || die "Pi SDK not found at $sdk_path"
+        PI_CODING_AGENT_DIR="$agent_dir" \
+        PI_MCP_CONFIG_MODE=exclusive \
+        PI_PROFILE_SDK_PATH="$sdk_path" \
+          node --input-type=module <<'EOF'
+import { pathToFileURL } from "node:url";
+
+const sdk = await import(pathToFileURL(process.env.PI_PROFILE_SDK_PATH).href);
+const { session } = await sdk.createAgentSession({
+  cwd: process.cwd(),
+  sessionManager: sdk.SessionManager.inMemory(),
+});
+
+try {
+  process.stdout.write(session.systemPrompt);
+  if (!session.systemPrompt.endsWith("\n")) process.stdout.write("\n");
+} finally {
+  session.dispose();
+}
+EOF
+        ;;
+
+      run)
+        PI_CODING_AGENT_DIR="$agent_dir" \
+        PI_MCP_CONFIG_MODE=exclusive \
+          exec pi "$@"
+        ;;
+    esac
+    ;;
+
+  -h|--help|help|"")
+    usage
+    ;;
+
+  *)
+    die "unknown command: $command"
+    ;;
+esac

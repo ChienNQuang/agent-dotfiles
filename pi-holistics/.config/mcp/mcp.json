@@ -1,11 +1,11 @@
 {
   "mcpServers": {
-    "notion": {
+    "notion-holistics": {
       "url": "https://mcp.notion.com/mcp",
       "auth": "oauth",
       "protocolVersion": "auto"
     },
-    "slack": {
+    "slack-holistics": {
       "url": "https://mcp.slack.com/mcp",
       "auth": "oauth",
       "oauth": {

@@ -12,8 +12,10 @@ installations, and other machine-local runtime state.
 | Package  | Installs to          | Contents                                              |
 | -------- | -------------------- | ----------------------------------------------------- |
 | `shared` | `~/.agents/skills/`  | Agent Skills read natively by Pi, Codex, and others   |
-| `pi`     | `~/.pi/agent/`, `~/.config/mcp/` | Pi configuration and shared MCP server definitions |
-| `claude` | `~/.claude/skills/`  | Per-skill links into `shared` for Claude Code          |
+| `pi` | `~/.pi/agent/`, `~/.local/bin/` | Common Pi configuration and profile test helper |
+| `pi-personal` | `~/.pi/agent/`, `~/.config/mcp/` | Personal instructions and MCP servers |
+| `pi-holistics` | `~/.pi/agent/`, `~/.config/mcp/` | Holistics instructions and MCP servers |
+| `claude` | `~/.claude/skills/` | Per-skill links into `shared` for Claude Code |
 
 Install only the packages for the harnesses you use. Harness packages do not
 depend on `shared` being installed; `claude` links resolve inside the
@@ -33,8 +35,7 @@ therefore does not replace Stow.
 
 ## Install standalone
 
-Clone into a directory two levels below `$HOME`, such as `~/.config`. The Pi
-prompt aliases are relative links that assume this depth.
+Clone into a directory below `$HOME`, such as `~/.config`.
 
 ```sh
 mkdir -p ~/.config
@@ -45,14 +46,14 @@ Then stow the packages you want. Examples:
 
 ```sh
 # Pi only
-stow --dir="$HOME/.config/agent-dotfiles" --target="$HOME" --no-folding shared pi
+stow --dir="$HOME/.config/agent-dotfiles" --target="$HOME" --no-folding shared pi pi-personal
 pi update --extensions
 
 # Claude Code only
 stow --dir="$HOME/.config/agent-dotfiles" --target="$HOME" --no-folding claude
 
 # Everything
-stow --dir="$HOME/.config/agent-dotfiles" --target="$HOME" --no-folding shared pi claude
+stow --dir="$HOME/.config/agent-dotfiles" --target="$HOME" --no-folding shared pi pi-personal claude
 ```
 
 Use `--no-folding` so credentials, sessions, caches, and other runtime state
@@ -62,14 +63,14 @@ Update an existing installation, naming the same packages you installed:
 
 ```sh
 git -C ~/.config/agent-dotfiles pull --ff-only
-stow --dir="$HOME/.config/agent-dotfiles" --target="$HOME" --restow --no-folding shared pi claude
+stow --dir="$HOME/.config/agent-dotfiles" --target="$HOME" --restow --no-folding shared pi pi-personal claude
 pi update --extensions
 ```
 
 Remove the managed links without deleting machine-local runtime state:
 
 ```sh
-stow --dir="$HOME/.config/agent-dotfiles" --target="$HOME" --delete shared pi claude
+stow --dir="$HOME/.config/agent-dotfiles" --target="$HOME" --delete shared pi pi-personal claude
 ```
 
 ## Install through the dotfiles repository
@@ -79,7 +80,7 @@ This repository is included as the `agents` submodule of
 
 ```sh
 git clone --recurse-submodules https://github.com/ChienNQuang/dotfiles.git ~/dotfiles
-stow --dir="$HOME/dotfiles/agents" --target="$HOME" --no-folding shared pi claude
+stow --dir="$HOME/dotfiles/agents" --target="$HOME" --no-folding shared pi pi-personal claude
 pi update --extensions
 ```
 
@@ -89,8 +90,31 @@ Existing checkout:
 cd ~/dotfiles
 git pull
 git submodule update --init --recursive
-stow --dir="$HOME/dotfiles/agents" --target="$HOME" --restow --no-folding shared pi claude
+stow --dir="$HOME/dotfiles/agents" --target="$HOME" --restow --no-folding shared pi pi-personal claude
 ```
 
 Credentials are deliberately not synchronized. Authenticate each agent on each
 machine after installation.
+
+## Pi profiles
+
+Install `pi/` plus exactly one profile package on a machine. Replace
+`pi-personal` with `pi-holistics` in the commands above for a Holistics machine.
+The profile packages intentionally overlap at `~/.pi/agent/AGENTS.md` and
+`~/.config/mcp/mcp.json`, so they must not be installed together.
+
+Use the common `pi-profile` helper to test either profile without changing the
+live configuration:
+
+```sh
+pi-profile list
+pi-profile inspect personal
+pi-profile update personal
+pi-profile run personal
+pi-profile prompt personal
+```
+
+Test sandboxes live under `~/.cache/pi-profile-tests/`. Managed configuration is
+copied into each sandbox so Pi cannot rewrite the repository while testing;
+authentication, installed packages, caches, and sessions remain isolated in the
+sandbox.
