@@ -101,7 +101,10 @@ machine after installation.
 Install `pi/` plus exactly one profile package on a machine. Replace
 `pi-personal` with `pi-holistics` in the commands above for a Holistics machine.
 The profile packages intentionally overlap at `~/.pi/agent/AGENTS.md` and
-`~/.config/mcp/mcp.json`, so they must not be installed together.
+`~/.config/mcp/mcp.json`, so they must not be installed together. When migrating
+an existing machine, move any servers still needed from the machine-local
+`~/.pi/agent/mcp.json` into the selected profile, then remove that legacy file;
+the MCP adapter otherwise merges both configurations.
 
 Use the common `pi-profile` helper to test either profile without changing the
 live configuration:
