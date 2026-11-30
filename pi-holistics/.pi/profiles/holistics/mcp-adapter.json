@@ -1,4 +1,7 @@
 {
+  "settings": {
+    "autoAuth": true
+  },
   "mcpServers": {
     "notion-holistics": {
       "url": "https://mcp.notion.com/mcp",

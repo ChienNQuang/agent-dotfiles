@@ -3,10 +3,10 @@
 Portable configuration for coding agents, organized as GNU Stow packages:
 
 - `shared/` installs `~/.agents/skills/`, read natively by Pi and others.
-- `pi/` installs common Pi settings, themes, extensions, subagent definitions,
-  and the `pi-profile` test helper.
-- `pi-personal/` and `pi-holistics/` install mutually exclusive profile
-  instructions and MCP definitions.
+- `pi/` installs common Pi settings, themes, extensions, and subagent
+  definitions.
+- `pi-personal/` and `pi-holistics/` install `ppi` profile directories with
+  profile-specific instructions and MCP definitions.
 - `claude/` installs `~/.claude/skills/` as per-skill symlinks into `shared/`.
 
 To add a harness, create another top-level package mirroring its home layout.
@@ -18,8 +18,9 @@ matching link `claude/.claude/skills/<name> -> ../../../shared/.agents/skills/<n
 - Never commit credentials, sessions, caches, package installs, or other
   runtime state. `.gitignore` lists the known Pi paths; keep it current.
 - Keep paths relative and free of usernames.
-- Keep profile packages mutually exclusive at overlapping target paths. Install
-  `pi/` plus exactly one `pi-<profile>/` package on a machine.
+- Pi profile packages may coexist because they install under distinct
+  `~/.pi/profiles/<name>/` directories. Launch them with the external `ppi`
+  profile manager.
 - Files here are stowed into `$HOME` as symlinks, so edits take effect
   immediately. After adding or removing files, restow the affected packages.
 

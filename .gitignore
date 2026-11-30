@@ -20,3 +20,19 @@ pi*/.pi/agent/sessions/
 pi*/.pi/agent/settings.json.bak
 pi*/.pi/agent/trust.json
 pi*/.pi/agent/web-search-cache/
+
+# Pi profile runtime state
+pi*/.pi/profiles/*/auth.json
+pi*/.pi/profiles/*/mcp-auth.json
+pi*/.pi/profiles/*/mcp-cache.json
+pi*/.pi/profiles/*/mcp-npx-cache.json
+pi*/.pi/profiles/*/mcp-onboarding.json
+pi*/.pi/profiles/*/missions/
+pi*/.pi/profiles/*/models-store.json*
+pi*/.pi/profiles/*/npm/
+pi*/.pi/profiles/*/pi-subagents/
+pi*/.pi/profiles/*/run-history.jsonl
+pi*/.pi/profiles/*/sessions/
+pi*/.pi/profiles/*/settings.json.bak
+pi*/.pi/profiles/*/trust.json
+pi*/.pi/profiles/*/web-search-cache/

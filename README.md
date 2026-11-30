@@ -12,9 +12,9 @@ installations, and other machine-local runtime state.
 | Package  | Installs to          | Contents                                              |
 | -------- | -------------------- | ----------------------------------------------------- |
 | `shared` | `~/.agents/skills/`  | Agent Skills read natively by Pi, Codex, and others   |
-| `pi` | `~/.pi/agent/`, `~/.local/bin/` | Common Pi configuration and profile test helper |
-| `pi-personal` | `~/.pi/agent/`, `~/.config/mcp/` | Personal instructions and MCP servers |
-| `pi-holistics` | `~/.pi/agent/`, `~/.config/mcp/` | Holistics instructions and MCP servers |
+| `pi` | `~/.pi/agent/` | Common Pi configuration and shared resources |
+| `pi-personal` | `~/.pi/profiles/personal/` | Personal `ppi` profile |
+| `pi-holistics` | `~/.pi/profiles/holistics/` | Holistics `ppi` profile |
 | `claude` | `~/.claude/skills/` | Per-skill links into `shared` for Claude Code |
 
 Install only the packages for the harnesses you use. Harness packages do not
@@ -45,15 +45,18 @@ git clone https://github.com/ChienNQuang/agent-dotfiles.git ~/.config/agent-dotf
 Then stow the packages you want. Examples:
 
 ```sh
-# Pi only
+# Pi with the personal profile
 stow --dir="$HOME/.config/agent-dotfiles" --target="$HOME" --no-folding shared pi pi-personal
+npm install -g pi-profiles
 pi update --extensions
+PI_CODING_AGENT_DIR="$HOME/.pi/profiles/personal" pi update --extensions
+ppi set-default personal
 
 # Claude Code only
 stow --dir="$HOME/.config/agent-dotfiles" --target="$HOME" --no-folding claude
 
-# Everything
-stow --dir="$HOME/.config/agent-dotfiles" --target="$HOME" --no-folding shared pi pi-personal claude
+# Everything, including both Pi profiles
+stow --dir="$HOME/.config/agent-dotfiles" --target="$HOME" --no-folding shared pi pi-personal pi-holistics claude
 ```
 
 Use `--no-folding` so credentials, sessions, caches, and other runtime state
@@ -63,14 +66,16 @@ Update an existing installation, naming the same packages you installed:
 
 ```sh
 git -C ~/.config/agent-dotfiles pull --ff-only
-stow --dir="$HOME/.config/agent-dotfiles" --target="$HOME" --restow --no-folding shared pi pi-personal claude
+stow --dir="$HOME/.config/agent-dotfiles" --target="$HOME" --restow --no-folding shared pi pi-personal pi-holistics claude
 pi update --extensions
+PI_CODING_AGENT_DIR="$HOME/.pi/profiles/personal" pi update --extensions
+PI_CODING_AGENT_DIR="$HOME/.pi/profiles/holistics" pi update --extensions
 ```
 
 Remove the managed links without deleting machine-local runtime state:
 
 ```sh
-stow --dir="$HOME/.config/agent-dotfiles" --target="$HOME" --delete shared pi pi-personal claude
+stow --dir="$HOME/.config/agent-dotfiles" --target="$HOME" --delete shared pi pi-personal pi-holistics claude
 ```
 
 ## Install through the dotfiles repository
@@ -80,8 +85,11 @@ This repository is included as the `agents` submodule of
 
 ```sh
 git clone --recurse-submodules https://github.com/ChienNQuang/dotfiles.git ~/dotfiles
-stow --dir="$HOME/dotfiles/agents" --target="$HOME" --no-folding shared pi pi-personal claude
+stow --dir="$HOME/dotfiles/agents" --target="$HOME" --no-folding shared pi pi-personal pi-holistics claude
+npm install -g pi-profiles
 pi update --extensions
+PI_CODING_AGENT_DIR="$HOME/.pi/profiles/personal" pi update --extensions
+PI_CODING_AGENT_DIR="$HOME/.pi/profiles/holistics" pi update --extensions
 ```
 
 Existing checkout:
@@ -90,7 +98,7 @@ Existing checkout:
 cd ~/dotfiles
 git pull
 git submodule update --init --recursive
-stow --dir="$HOME/dotfiles/agents" --target="$HOME" --restow --no-folding shared pi pi-personal claude
+stow --dir="$HOME/dotfiles/agents" --target="$HOME" --restow --no-folding shared pi pi-personal pi-holistics claude
 ```
 
 Credentials are deliberately not synchronized. Authenticate each agent on each
@@ -98,26 +106,31 @@ machine after installation.
 
 ## Pi profiles
 
-Install `pi/` plus exactly one profile package on a machine. Replace
-`pi-personal` with `pi-holistics` in the commands above for a Holistics machine.
-The profile packages intentionally overlap at `~/.pi/agent/AGENTS.md` and
-`~/.config/mcp/mcp.json`, so they must not be installed together. When migrating
-an existing machine, move any servers still needed from the machine-local
-`~/.pi/agent/mcp.json` into the selected profile, then remove that legacy file;
-the MCP adapter otherwise merges both configurations.
-
-Use the common `pi-profile` helper to test either profile without changing the
-live configuration:
+Profiles are managed by [`pi-profiles`](https://github.com/chaychoong/pi-profiles),
+whose command is `ppi`. The Stow packages place versioned configuration directly
+under the directories that `ppi` discovers. Both profiles can coexist on one
+machine.
 
 ```sh
-pi-profile list
-pi-profile inspect personal
-pi-profile update personal
-pi-profile run personal
-pi-profile prompt personal
+npm install -g pi-profiles
+ppi list
+ppi set-default personal
+ppi use personal
+ppi use holistics
 ```
 
-Test sandboxes live under `~/.cache/pi-profile-tests/`. Managed configuration is
-copied into each sandbox so Pi cannot rewrite the repository while testing;
-authentication, installed packages, caches, and sessions remain isolated in the
-sandbox.
+Pass Pi arguments after `--`:
+
+```sh
+ppi use holistics -- --model openai-codex/gpt-5.6-sol
+ppi use personal -- -p "Summarize this repository"
+```
+
+Each profile has independent authentication, sessions, installed packages, and
+MCP state. Common settings, models, themes, extensions, and subagent definitions
+are linked back to the `pi/` package. Authenticate inside each profile as needed
+with `/login` and `/mcp-auth <server>`.
+
+Choose a different default on each machine with `ppi set-default`. Ordinary
+`pi` continues to use the base `~/.pi/agent/` configuration; use `ppi` when a
+profile should be active.
