@@ -16,6 +16,7 @@ installations, and other machine-local runtime state.
 | `pi-personal` | `~/.pi/profiles/personal/` | Personal `ppi` profile |
 | `pi-holistics` | `~/.pi/profiles/holistics/` | Holistics `ppi` profile |
 | `claude` | `~/.claude/skills/` | Per-skill links into `shared` for Claude Code |
+| `antigravity` | `~/.gemini/config/` | Global Antigravity rules (`AGENTS.md`) |
 
 Install only the packages for the harnesses you use. Harness packages do not
 depend on `shared` being installed; `claude` links resolve inside the
@@ -56,7 +57,7 @@ ppi set-default personal
 stow --dir="$HOME/.config/agent-dotfiles" --target="$HOME" --no-folding claude
 
 # Everything, including both Pi profiles
-stow --dir="$HOME/.config/agent-dotfiles" --target="$HOME" --no-folding shared pi pi-personal pi-holistics claude
+stow --dir="$HOME/.config/agent-dotfiles" --target="$HOME" --no-folding shared pi pi-personal pi-holistics claude antigravity
 ```
 
 Use `--no-folding` so credentials, sessions, caches, and other runtime state
@@ -66,7 +67,7 @@ Update an existing installation, naming the same packages you installed:
 
 ```sh
 git -C ~/.config/agent-dotfiles pull --ff-only
-stow --dir="$HOME/.config/agent-dotfiles" --target="$HOME" --restow --no-folding shared pi pi-personal pi-holistics claude
+stow --dir="$HOME/.config/agent-dotfiles" --target="$HOME" --restow --no-folding shared pi pi-personal pi-holistics claude antigravity
 pi update --extensions
 PI_CODING_AGENT_DIR="$HOME/.pi/profiles/personal" pi update --extensions
 PI_CODING_AGENT_DIR="$HOME/.pi/profiles/holistics" pi update --extensions
@@ -75,7 +76,7 @@ PI_CODING_AGENT_DIR="$HOME/.pi/profiles/holistics" pi update --extensions
 Remove the managed links without deleting machine-local runtime state:
 
 ```sh
-stow --dir="$HOME/.config/agent-dotfiles" --target="$HOME" --delete shared pi pi-personal pi-holistics claude
+stow --dir="$HOME/.config/agent-dotfiles" --target="$HOME" --delete shared pi pi-personal pi-holistics claude antigravity
 ```
 
 ## Install through the dotfiles repository
@@ -85,7 +86,7 @@ This repository is included as the `agents` submodule of
 
 ```sh
 git clone --recurse-submodules https://github.com/ChienNQuang/dotfiles.git ~/dotfiles
-stow --dir="$HOME/dotfiles/agents" --target="$HOME" --no-folding shared pi pi-personal pi-holistics claude
+stow --dir="$HOME/dotfiles/agents" --target="$HOME" --no-folding shared pi pi-personal pi-holistics claude antigravity
 npm install -g pi-profiles
 pi update --extensions
 PI_CODING_AGENT_DIR="$HOME/.pi/profiles/personal" pi update --extensions
@@ -98,7 +99,7 @@ Existing checkout:
 cd ~/dotfiles
 git pull
 git submodule update --init --recursive
-stow --dir="$HOME/dotfiles/agents" --target="$HOME" --restow --no-folding shared pi pi-personal pi-holistics claude
+stow --dir="$HOME/dotfiles/agents" --target="$HOME" --restow --no-folding shared pi pi-personal pi-holistics claude antigravity
 ```
 
 Credentials are deliberately not synchronized. Authenticate each agent on each

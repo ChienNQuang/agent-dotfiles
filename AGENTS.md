@@ -8,6 +8,7 @@ Portable configuration for coding agents, organized as GNU Stow packages:
 - `pi-personal/` and `pi-holistics/` install `ppi` profile directories with
   profile-specific MCP definitions.
 - `claude/` installs `~/.claude/skills/` as per-skill symlinks into `shared/`.
+- `antigravity/` installs `~/.gemini/config/AGENTS.md` for global Antigravity rules.
 
 To add a harness, create another top-level package mirroring its home layout.
 To add a shared skill, add `shared/.agents/skills/<name>/SKILL.md` and a
@@ -44,5 +45,6 @@ applies.
   discovered skills and prompts.
 - Claude Code: `~/.claude/skills/<name>/SKILL.md` must resolve to a regular
   file through the link chain.
+- Antigravity: `~/.gemini/config/AGENTS.md` must resolve to a regular file.
 - Fresh-install check: stow the packages into a temporary `--target` directory
   and confirm no broken links.

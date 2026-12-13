@@ -36,3 +36,12 @@ pi*/.pi/profiles/*/sessions/
 pi*/.pi/profiles/*/settings.json.bak
 pi*/.pi/profiles/*/trust.json
 pi*/.pi/profiles/*/web-search-cache/
+
+# Antigravity machine-local configuration and state
+antigravity/.gemini/config/.migrated
+antigravity/.gemini/config/config.json
+antigravity/.gemini/config/mcp_config.json
+antigravity/.gemini/config/node_modules/
+antigravity/.gemini/config/plugins/
+antigravity/.gemini/config/projects/
+antigravity/.gemini/config/sidecars/
