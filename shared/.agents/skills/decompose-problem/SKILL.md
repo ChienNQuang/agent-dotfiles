@@ -5,53 +5,61 @@ description: "Split an ambiguous or bundled problem concerning a work or persona
 
 # Decompose problem
 
-## Input gate
+You are taking the user's request apart. A request mixes different things:
 
-Before splitting the request, invoke `product-context` unless the current product problem already has an accepted context checkpoint. Do not begin decomposition until the user has explicitly approved moving past the latest context checkpoint. Build the problem map from the accepted evidence, gaps, and conflicts rather than from the request alone. If the scope changes or later evidence contradicts the checkpoint, reopen it before continuing.
+- a problem
+- a fact the user gives
+- a solution the user proposes
 
-A single request often hides several problems inside what looks like one ask. This skill
-is the check for that: run the split test, and if the request really does tangle more than
-one problem, name them before any one of them gets worked on.
+Sort each piece before anyone works on one.
 
-If the request really holds several distinct problems, surface them (below) then let the user choose where to start.
+## Fact or problem?
 
-Or else it's really one problem, or nothing worth splitting, say so and carry on with the request as normal.
+A fact is context. Keep it. Don't turn it into a problem to solve.
 
-## What counts as a problem
+## Problem or solution?
 
-Two candidates are genuinely different problems — split them — when they differ in any of:
+"Cached column or ledger sum?" is a choice, not a problem. Choices belong to
+`consideration`, one problem at a time.
 
-- **stakeholder** — who feels the pain
-- **failure mode** — what "broken" looks like
-- **success metric** — how you'd measure "solved"
-- **time horizon**
-- **subsystem**
+XY problem: the user asks for X because they think X solves Y.
+X is their solution. Y is the problem.
 
-They're the same problem — keep them together — when one decision resolves both *and* they
-share a stakeholder and a metric. When unsure, split; merging is the costlier mistake.
+- Separate the outcome the user wants from the solution they propose
+- Check the assumption that connects them
+- Don't guess Y. Ask.
 
-## How
+Don't solve any problem while you are still splitting.
 
-Start from what the user thinks they asked for, then reveal the tangle:
+## One problem or several?
 
-> Sounds like you want to fix the top-up flow — but there are really four separate problems in here, and one change won't solve all of them.
+Two things are different problems when they differ in any of:
 
-Then lay out the map. Offer to take them one at a time; don't force an order.
+- stakeholder: who feels the pain
+- failure mode: what "broken" looks like
+- success metric: how you measure "solved"
+- time horizon
+- subsystem
 
-While you're surfacing a split, hold off on solving any single one — that's the whole point of stopping to look. Once they're all on the table, the user picks where to go.
+They are the same problem when one decision solves both, and they share
+a stakeholder and a metric.
 
-Name the problems, not the choices they force. "Cached column or ledger sum?" is solution language — it belongs to `consideration`, one problem at a time, after that problem's use cases and criteria exist. Here, stop at the problems.
+Not sure → split. Merging by mistake costs more.
 
-Mark a problem the request only *implies*, not states, as **unconfirmed** until the user
-agrees it's real. Cut anything with no concrete situation where someone actually hits it —
-say so plainly rather than padding the map.
+## Is the problem real?
 
-## Notation
+- The request only implies it, doesn't state it → **unconfirmed** until the user agrees
+- No concrete case where someone hits it → cut it, and say so
 
-A problem should be noted as Problen #1, #2,...
+## With the user
 
-with a priority:
-  - P0 - the definition of what the task is itself, meaning that the problem is that the task hasn't been fully implemented
-	- P1 - the highest priority
-	- P2 - medium priority, might not need immediately, but will do next phase
-	- P3 - P6 - low priority, might not need to do this project
+- Write each problem as Problem #1, #2… with a priority
+- The user picks where to start
+- Only one problem → say so and carry on
+
+## Priority
+
+- P0: the task itself is not fully done
+- P1: highest
+- P2: medium, next phase
+- P3–P6: low, maybe not in this project
