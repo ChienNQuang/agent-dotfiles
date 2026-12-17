@@ -1,0 +1,1 @@
+Use the repository's Astrixion Project issue for decisions, evidence and blockers. Get independent review before merging to main. Verify the deployment workflow before reporting a release. If the workflow is missing or fails, record the blocker on the issue and leave deployment to the release pipeline.

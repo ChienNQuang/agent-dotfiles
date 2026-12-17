@@ -15,6 +15,7 @@ installations, and other machine-local runtime state.
 | `pi` | `~/.pi/agent/` | Common Pi configuration and shared resources |
 | `pi-personal` | `~/.pi/profiles/personal/` | Personal `ppi` profile |
 | `pi-holistics` | `~/.pi/profiles/holistics/` | Holistics `ppi` profile |
+| `pi-astrixion` | `~/.pi/profiles/astrixion/` | Astrixion `ppi` profile, no bundled MCP accounts |
 | `claude` | `~/.claude/skills/` | Per-skill links into `shared` for Claude Code |
 
 Install only the packages for the harnesses you use. Harness packages do not
@@ -55,8 +56,8 @@ ppi set-default personal
 # Claude Code only
 stow --dir="$HOME/.config/agent-dotfiles" --target="$HOME" --no-folding claude
 
-# Everything, including both Pi profiles
-stow --dir="$HOME/.config/agent-dotfiles" --target="$HOME" --no-folding shared pi pi-personal pi-holistics claude
+# All packages
+stow --dir="$HOME/.config/agent-dotfiles" --target="$HOME" --no-folding shared pi pi-personal pi-holistics pi-astrixion claude
 ```
 
 Use `--no-folding` so credentials, sessions, caches, and other runtime state
@@ -108,8 +109,31 @@ machine after installation.
 
 Profiles are managed by [`pi-profiles`](https://github.com/chaychoong/pi-profiles),
 whose command is `ppi`. The Stow packages place versioned configuration directly
-under the directories that `ppi` discovers. Both profiles can coexist on one
-machine.
+under the directories that `ppi` discovers. Profiles share writing preferences in
+`APPEND_SYSTEM.md` and load their own `AGENTS.md`. Profiles organize configuration;
+they do not isolate OS permissions or change Amp settings.
+
+### Holistics work machine
+
+On a clean machine with Git, Node.js 24 and GNU Stow, install only the work profile:
+
+```sh
+set -e
+repo="$HOME/.config/agent-dotfiles"
+git clone https://github.com/ChienNQuang/agent-dotfiles.git "$repo"
+npm install -g @earendil-works/pi-coding-agent pi-profiles
+stow --dir="$repo" --target="$HOME" --no-folding shared pi-holistics
+PI_CODING_AGENT_DIR="$HOME/.pi/profiles/holistics" pi update --extensions
+ppi set-default holistics
+ppi list
+ppi use holistics
+```
+
+If Stow reports a conflict, compare the existing files before replacing anything.
+Sign in locally with `/login` and authorize `notion-holistics` and `slack-holistics` when prompted.
+For another machine, substitute `personal` or `astrixion` for `holistics` throughout.
+
+### Switching between installed profiles
 
 ```sh
 npm install -g pi-profiles
@@ -117,6 +141,7 @@ ppi list
 ppi set-default personal
 ppi use personal
 ppi use holistics
+ppi use astrixion
 ```
 
 Pass Pi arguments after `--`:
