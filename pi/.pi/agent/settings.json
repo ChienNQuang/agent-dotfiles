@@ -7,12 +7,6 @@
   "packages": [
     "npm:pi-web-access",
     "npm:pi-subagents",
-    {
-      "source": "npm:pi-mcp-adapter",
-      "extensions": [
-        "-index.ts"
-      ]
-    },
     "npm:pi-claude-bridge",
     "npm:pi-affix-prompt",
     "npm:pi-agent-wait",

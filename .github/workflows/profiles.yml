@@ -1,0 +1,41 @@
+name: Pi profiles
+on: [pull_request, push]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y stow
+      - name: Check each standalone profile
+        run: |
+          for profile in personal holistics astrixion; do
+            target=$(mktemp -d)
+            stow --target="$target" --no-folding shared "pi-$profile"
+            dir="$target/.pi/profiles/$profile"
+            test -s "$dir/AGENTS.md"
+            cmp "$dir/APPEND_SYSTEM.md" pi/.pi/agent/APPEND_SYSTEM.md
+            test -z "$(find "$target" -xtype l -print)"
+            test "$(ls "$target/.pi/profiles")" = "$profile"
+            jq -e '.extensions | index("+builtin:mcp") != null' "$dir/settings.json"
+            case "$profile" in
+              astrixion) test ! -e "$dir/mcp.json" ;;
+              personal) jq -e '.mcpServers | keys == ["notion-personal"]' "$dir/mcp.json" ;;
+              holistics) jq -e '.mcpServers | keys == ["notion-holistics", "slack-holistics"]' "$dir/mcp.json" ;;
+            esac
+          done
+  publish:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Publish the checked revision for runner installs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "profiles-$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Pi profiles ${GITHUB_SHA:0:8}" --notes "Validated standalone Pi profiles."
