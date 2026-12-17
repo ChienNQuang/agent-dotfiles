@@ -130,7 +130,7 @@ ppi use holistics
 ```
 
 If Stow reports a conflict, compare the existing files before replacing anything.
-Sign in locally with `/login` and authorize `notion-holistics` and `slack-holistics` when prompted.
+Sign in locally with `/login`. Open `/mcp` and sign in to `notion-holistics` and `slack-holistics`.
 For another machine, substitute `personal` or `astrixion` for `holistics` throughout.
 
 ### Switching between installed profiles
@@ -154,7 +154,7 @@ ppi use personal -- -p "Summarize this repository"
 Each profile has independent authentication, sessions, installed packages, and
 MCP state. Common settings, models, themes, extensions, and subagent definitions
 are linked back to the `pi/` package. Authenticate inside each profile as needed
-with `/login` and `/mcp-auth <server>`.
+with `/login` and `/mcp login <server>`.
 
 Choose a different default on each machine with `ppi set-default`. Ordinary
 `pi` continues to use the base `~/.pi/agent/` configuration; use `ppi` when a
