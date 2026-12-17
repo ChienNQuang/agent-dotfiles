@@ -1,0 +1,1 @@
+Use `notion-holistics` and `slack-holistics` for Holistics work. Keep internal notes, links and customer details in the Holistics workspace. If a connector is unavailable, ask for the missing context rather than using a personal account.

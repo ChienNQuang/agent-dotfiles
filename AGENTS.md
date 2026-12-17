@@ -5,8 +5,8 @@ Portable configuration for coding agents, organized as GNU Stow packages:
 - `shared/` installs `~/.agents/skills/`, read natively by Pi and others.
 - `pi/` installs common Pi settings, themes, extensions, and subagent
   definitions.
-- `pi-personal/` and `pi-holistics/` install `ppi` profile directories with
-  profile-specific MCP definitions.
+- `pi-personal/`, `pi-holistics/` and `pi-astrixion/` share `APPEND_SYSTEM.md`.
+  Keep each profile's rules in its own `AGENTS.md` and its optional connectors in `mcp.json`.
 - `claude/` installs `~/.claude/skills/` as per-skill symlinks into `shared/`.
 
 To add a harness, create another top-level package mirroring its home layout.
