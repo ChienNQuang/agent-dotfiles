@@ -160,3 +160,23 @@ with `/login` and `/mcp login <server>`.
 Choose a different default on each machine with `ppi set-default`. Ordinary
 `pi` continues to use the base `~/.pi/agent/` configuration; use `ppi` when a
 profile should be active.
+
+## BB profile
+
+From this checkout, install GNU Stow and BB, then run
+
+```sh
+stow --dir="$PWD" --target="$HOME" --no-folding --restow shared bb
+sh restore-bb.sh
+```
+
+BB follows the links in `bb/.bb/skills` to the shared skill directories.
+Edit the files in `shared/.agents/skills`. To add a skill to BB, mirror the
+relative directory link used by the Claude package and restow. Put global
+instructions in `bb/.bb/AGENTS.md` if needed.
+
+Run `python3 export-bb.py` to refresh `restore-bb.sh` from the running server.
+Review the diff before committing. Restore applies the listed preferences and
+shortcut overrides and leaves other settings alone. Server data, plugin state,
+credentials and chats are outside this backup. Review personal workspace
+references in skills before publishing.
