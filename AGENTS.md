@@ -1,18 +1,23 @@
 # agent-dotfiles
 
-Portable configuration for coding agents, organized as GNU Stow packages:
+Portable configuration for coding agents, organized as GNU Stow packages for
+harness settings plus profile-composed skill area repositories:
 
-- `shared/` installs `~/.agents/skills/`, read natively by Pi and others.
+- `profiles/*.conf` and `compose-skills.sh` compose modular skill area
+  repositories (`skills/<name>/SKILL.md` + optional `bb/instructions.md`) into
+  `~/.bb/skills/`, `~/.agents/skills/`, and `~/.claude/skills/` with GNU Stow.
 - `pi/` installs common Pi settings, themes, extensions, and subagent
   definitions.
 - `pi-personal/`, `pi-holistics/` and `pi-astrixion/` share `APPEND_SYSTEM.md`.
   Keep each profile's rules in its own `AGENTS.md` and its optional connectors in `mcp.json`.
-- `claude/` installs `~/.claude/skills/` as per-skill symlinks into `shared/`.
 - `antigravity/` installs `~/.gemini/config/AGENTS.md` for global Antigravity rules.
+- `export-bb.py` / `restore-bb.sh` back up and restore portable BB preferences
+  and keyboard shortcuts.
 
 To add a harness, create another top-level package mirroring its home layout.
-To add a shared skill, add `shared/.agents/skills/<name>/SKILL.md` and a
-matching link `claude/.claude/skills/<name> -> ../../../shared/.agents/skills/<name>`.
+To add a skill, add it under `skills/<name>/SKILL.md` in the matching area repo
+(`skills-software-engineering`, `skills-thinking-and-writing`, `skills-pkm`,
+`Astrixion/agent-skills`, or a private work repo) and run `./compose-skills.sh <profile>`.
 
 ## Rules
 

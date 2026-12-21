@@ -7,21 +7,37 @@ Portable configuration for coding agents, organized as one
 The repository intentionally excludes credentials, sessions, caches, package
 installations, and other machine-local runtime state.
 
-## Packages
+## Packages & Composed Skills
 
-| Package  | Installs to          | Contents                                              |
-| -------- | -------------------- | ----------------------------------------------------- |
-| `shared` | `~/.agents/skills/`  | Agent Skills read natively by Pi, Codex, and others   |
+Harness configuration lives here as Stow packages:
+
+| Package | Installs to | Contents |
+| --- | --- | --- |
 | `pi` | `~/.pi/agent/` | Common Pi configuration and shared resources |
 | `pi-personal` | `~/.pi/profiles/personal/` | Personal `ppi` profile |
 | `pi-holistics` | `~/.pi/profiles/holistics/` | Holistics `ppi` profile |
 | `pi-astrixion` | `~/.pi/profiles/astrixion/` | Astrixion `ppi` profile, no bundled MCP accounts |
-| `claude` | `~/.claude/skills/` | Per-skill links into `shared` for Claude Code |
 | `antigravity` | `~/.gemini/config/` | Global Antigravity rules (`AGENTS.md`) |
 
-Install only the packages for the harnesses you use. Harness packages do not
-depend on `shared` being installed; `claude` links resolve inside the
-repository.
+Skills live in modular **area repositories** (each with `skills/<name>/SKILL.md`
+and optional `bb/instructions.md`) and are composed per profile with
+`compose-skills.sh`:
+
+| Area repo | Visibility | Scope |
+| --- | --- | --- |
+| `ChienNQuang/skills-software-engineering` | Public | Product discovery, decomposition, design, reverse engineering |
+| `ChienNQuang/skills-thinking-and-writing` | Public | Writing style, prose editing, cutting AI tells |
+| `ChienNQuang/skills-pkm` | Public | Personal knowledge management, Tana workflows, study |
+| `Astrixion/agent-skills` | Private | Misanthropic, Sonar, Astrixion infra/OpenBao + `bb/instructions.md` |
+
+Compose a profile (clones/pulls area repos into `~/.config/agent-skills/`, stows
+their `skills/` into the profile's harnesses, and applies `bb/instructions.md`
+when enabled):
+
+```sh
+./compose-skills.sh ezarp      # software-engineering + thinking-and-writing + pkm -> bb, agents, claude
+./compose-skills.sh astrixion  # software-engineering + thinking-and-writing + astrixion -> bb, agents + bb instructions
+```
 
 Add a new harness by creating another top-level package directory that mirrors
 its home-directory layout.
@@ -163,20 +179,19 @@ profile should be active.
 
 ## BB profile
 
-From this checkout, install GNU Stow and BB, then run
+From this checkout, install GNU Stow and BB, then run:
 
 ```sh
-stow --dir="$PWD" --target="$HOME" --no-folding --restow shared bb
+./compose-skills.sh ezarp      # or: ./compose-skills.sh astrixion
 sh restore-bb.sh
 ```
 
-BB follows the links in `bb/.bb/skills` to the shared skill directories.
-Edit the files in `shared/.agents/skills`. To add a skill to BB, mirror the
-relative directory link used by the Claude package and restow. Put global
-instructions in `bb/.bb/AGENTS.md` if needed.
+`compose-skills.sh` clones/updates each area repo declared in `profiles/<name>.conf`
+under `~/.config/agent-skills/`, stows each repo's `skills/` directory into
+`~/.bb/skills/` (and other configured harnesses), and applies any
+`bb/instructions.md` via `bb instructions set` when `APPLY_BB_INSTRUCTIONS=1`.
 
 Run `python3 export-bb.py` to refresh `restore-bb.sh` from the running server.
 Review the diff before committing. Restore applies the listed preferences and
 shortcut overrides and leaves other settings alone. Server data, plugin state,
-credentials and chats are outside this backup. Review personal workspace
-references in skills before publishing.
+credentials and chats are outside this backup.

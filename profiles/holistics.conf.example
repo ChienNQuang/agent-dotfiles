@@ -1,0 +1,9 @@
+# Example Profile: holistics (Work — copy to a local/private .conf and fill in private work repo URL)
+HARNESSES="bb agents claude"
+APPLY_BB_INSTRUCTIONS=1
+
+REPOS="
+  software-engineering  https://github.com/ChienNQuang/skills-software-engineering.git
+  thinking-and-writing  https://github.com/ChienNQuang/skills-thinking-and-writing.git
+  # work                git@github.com:ChienNQuangHolistics/skills-work.git
+"
