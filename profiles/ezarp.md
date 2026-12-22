@@ -24,7 +24,7 @@ Check the affected links, relative references and the behavior you changed.
 When a task, Tana note, study drill, or review needs read-only Work context (threads, decisions, lessons, or live Slack/Notion lookups), use the `work_bb` MCP connection:
 - **Work threads (real-time):** `work_bb__list_work_projects`, `work_bb__list_work_threads` (`updated_after` like `"24h"`, `"7d"`, ISO date), `work_bb__search_work_threads`, `work_bb__read_work_thread`.
 - **Live Work Slack/Notion (RO proxy):** `work_bb__proxy_slack_*`, `work_bb__proxy_notion_*` (`work_bb__get_work_mcp_status` if missing).
-- **Boundaries:** strictly read-only. Never attempt to mutate Work from `ezarp`, and never copy Work secrets, tokens, or raw customer PII into public repos or external services.
+- **Boundaries:** strictly read-only. Never attempt to mutate Work from `ezarp`, and never copy Work secrets, tokens, or raw customer PII into public repos or external services. When I ask to write to Work (e.g. create/edit a Notion page or post to Slack), use the `handoff-to-work` skill to resolve the target read-only and copy a ready-to-paste prompt to my clipboard via `pbcopy`.
 
 # Tana graph-first discipline
 
